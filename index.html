@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset equalization calculator</title>
+<meta name="description" content="A mobile-friendly calculator for dividing assets and debts between two parties. Add items from preset categories such as a home, retirement accounts, bank accounts, vehicles and debts, enter market value and amount owed, then drag a slider to assign each item to one side or split it. Shows live totals, after-tax values using current federal brackets, cashing out retirement now versus later, the equalizing payment, and saved what-if versions, like a divorce or mediation property division worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div id="loading" class="band"><div class="page"><p class="fine">Loading…</p></div></div>
+
+<div id="vAuth" class="band" hidden><div class="page">
+ <h1>Asset equalization calculator</h1>
+ <p class="sub">For mediators. Sign in to set up cases and share them with both parties.</p>
+ <form class="box" id="authF">
+  <label for="authE" class="fine">Your email</label>
+  <input type="email" id="authE" required autocomplete="email" placeholder="you@example.com">
+  <button class="pri" type="submit" id="authB">Email me a sign-in link</button>
+  <p class="fine" id="authM" aria-live="polite"></p>
+ </form>
+ <p class="fine">Parties don't sign in here. They open the private link their mediator sends them.</p>
+</div></div>
+
+<div id="vDash" class="band" hidden><div class="page">
+ <div class="crumb"><span id="dashWho"></span><button id="bOut">Sign out</button></div>
+ <h1>Your cases</h1>
+ <form class="box own" id="caseF">
+  <input type="text" id="caseN" maxlength="80" placeholder="Case name, such as Smith and Lee" aria-label="New case name">
+  <button class="pri" type="submit">New case</button>
+ </form>
+ <div id="cases"></div>
+</div></div>
+
+<div id="vMsg" class="band" hidden><div class="page"><h1 id="msgT"></h1><p id="msgP"></p></div></div>
+
+<div id="vCalc" hidden>
+<header class="band">
+ <div class="wrap">
+  <div class="crumb" id="crumb"></div>
+  <h1>Asset equalization calculator</h1>
+  <p class="sub">Add what you own and owe, then pull each item toward one side.</p>
+  <div class="ver">
+   <label for="vName">Version</label>
+   <input id="vName" maxlength="50" aria-label="Name of this version">
+   <button id="bVers">Versions</button>
+   <div class="tag" id="vTag"></div>
+  </div>
+  <div class="names">
+   <div class="side a"><input id="nameA" aria-label="Left party name" maxlength="30"><div class="tot" id="totA">$0</div><div class="pct" id="pctA"></div></div>
+   <div class="side b"><input id="nameB" aria-label="Right party name" maxlength="30"><div class="tot" id="totB">$0</div><div class="pct" id="pctB"></div></div>
+  </div>
+  <div class="scale" aria-hidden="true"><div class="sa" id="barA" style="width:50%"></div><div class="sb" id="barB" style="width:50%"></div></div>
+  <p class="pay" id="pay" aria-live="polite"></p>
+  <div class="controls">
+   <div class="seg" role="group" aria-label="Values to compare">
+    <button id="bFace" aria-pressed="true">Face value</button><button id="bNet" aria-pressed="false">After tax</button>
+   </div>
+   <button class="pri" id="bEq">Equalize</button>
+   <button id="bHalf">Split all 50/50</button>
+   <button id="bUndo" disabled>Undo</button>
+   <button id="bCopy">Copy summary</button>
+  </div>
+  <details id="taxD">
+   <summary>Tax details for after-tax values</summary>
+   <div class="taxg" id="taxG"></div>
+   <p class="fine">Uses 2026 federal income tax brackets and long-term capital gains rates (0%, 15%, 20%), plus the 3.8% investment income tax above $200,000 single or $250,000 joint. Assumes property was held over a year. Primary home exclusion is $250,000 per person, or $500,000 filing jointly.</p>
+  </details>
+ </div>
+</header>
+<main class="band">
+ <div class="wrap">
+  <p class="ro" id="roNote" hidden></p>
+  <p class="note" id="sample" hidden>These are sample items so you can see how it works. <button class="sm" id="bClear">Clear and start my own</button></p>
+  <div id="list"></div>
+ </div>
+</main>
+<footer class="band">
+ <div class="wrap">
+  <p id="footSave">Changes save automatically to this case.</p>
+  <p>Equalize keeps items whole where it can and splits the largest items only as much as needed to even the totals. After-tax figures are estimates from the tax details you enter.</p>
+  <p><strong>This is not legal, tax or financial advice.</strong> Retirement division usually needs a court order (such as a QDRO), and tax results depend on your situation. Check numbers with an attorney, mediator or tax professional.</p>
+ </div>
+</footer>
+
+<div class="dock">
+ <div class="m" id="dock"></div>
+ <button class="fab" id="bAdd" aria-label="Add an item">+</button>
+</div>
+
+<div class="veil" id="veil" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sh"><h2 id="shT">Add an item</h2><button class="x" id="bClose" aria-label="Close">&times;</button></div>
+  <div id="chips"></div>
+  <h3>Create your own</h3>
+  <form class="own" id="ownF">
+   <input type="text" id="ownN" placeholder="Name, such as boat or timeshare" aria-label="Custom item name" maxlength="40">
+   <select id="ownK" aria-label="Asset or debt"><option value="asset">Asset</option><option value="debt">Debt</option></select>
+   <button class="pri" type="submit">Add</button>
+  </form>
+ </div>
+</div>
+
+<div class="veil" id="vveil" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vT">
+  <div class="sh"><h2 id="vT">Versions</h2><button class="x" id="vClose" aria-label="Close">&times;</button></div>
+  <p class="fine">Each version is its own what-if, such as keeping the house or selling it. Changes save to the open version as you go.</p>
+  <div class="vbar"><button class="pri" id="vNew">New blank version</button><button id="vDup">Duplicate this one</button></div>
+  <h3>Yours</h3>
+  <div id="vMine"></div>
+  <h3 id="vOtherH" hidden>Shared with you</h3>
+  <div id="vOther"></div>
+  <div id="vLinksBox" hidden>
+   <h3>Party links</h3>
+   <p class="fine">Each party opens their own link, with no account. They see the versions you share and can make their own copies, but can never change yours. Anyone with a link can open it, so send each one only to that person.</p>
+   <div class="links" id="vLinks"></div>
+  </div>
+ </div>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toastT"></span><button id="toastU">Undo</button></div>
+
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
